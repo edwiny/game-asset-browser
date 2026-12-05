@@ -1,0 +1,99 @@
+:root {
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --panel-2: #eef0f4;
+  --border: #dde1e8;
+  --text: #1b1f27;
+  --muted: #667085;
+  --accent: #4f6bed;
+  --accent-text: #ffffff;
+  --like: #e5486d;
+  --warn: #b7791f;
+  --card-hover: #e8ecf6;
+  --selected: #4f6bed;
+  --checker-a: #e4e6ea;
+  --checker-b: #f7f8fa;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --lic-green: #1f9d63;
+  --lic-blue: #3b73d9;
+  --lic-amber: #c27c0e;
+  --lic-red: #d64545;
+  --ai: #8a5cf6;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #14161b;
+    --panel: #1b1e25;
+    --panel-2: #23272f;
+    --border: #2e333d;
+    --text: #e6e8ee;
+    --muted: #8d95a5;
+    --accent: #7c93ff;
+    --accent-text: #0e1016;
+    --like: #ff6b8b;
+    --warn: #e2b04a;
+    --card-hover: #262b36;
+    --selected: #7c93ff;
+    --checker-a: #2a2e36;
+    --checker-b: #22252c;
+    --shadow: none;
+    --lic-green: #4ccf8e;
+    --lic-blue: #79a4ff;
+    --lic-amber: #f0b44c;
+    --lic-red: #ff7a7a;
+    --ai: #b296ff;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+button {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+button.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+
+input[type='text'], input[type='search'], select {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+
+.muted { color: var(--muted); }
+
+.checker {
+  background-color: var(--checker-b);
+  background-image:
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-a) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-a) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-a) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.pixelated { image-rendering: pixelated; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
