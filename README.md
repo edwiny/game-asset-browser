@@ -70,7 +70,7 @@ Each collection gets a license from, in order: your decision, a license file fou
 
 - In the asset panel, set a **category**, add or remove **tags**, and write a **description** (all searchable). Removing a suggested tag remembers that, so it isn't suggested again.
 - Folder categories (`audio`, `2d`, `gui`, …) become tags automatically.
-- Audio gets a rule-based category and tags from its file, folder and pack names (`sfx`, `voice`, `music`, `impact`, `hurt`, …) on each scan. A human or AI category always wins. Run a rescan after upgrading to fill them in.
+- Audio gets a rule-based category and tags from its file, folder and pack names (`sfx`, `voice`, `music`, `impact`, `hurt`, …) on each scan. A pack name only gives tags that fit a whole pack (`music`, `ambience`, `vox`), so a door creak in a gun pack isn't tagged `gun`. A human or AI category always wins. Run a rescan after upgrading to fill them in.
 - AI suggestions (via MCP) show dashed and purple. Accept or reject them per tag, per asset, or for the whole basket. **Review → AI suggestions** lists everything waiting.
 - With assets in the basket you can bulk **Tag** / **Untag** them.
 

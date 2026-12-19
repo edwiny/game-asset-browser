@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 class AudioRulesTest {
     @Test
     fun `impact sound from its name and folder`() {
-        val r = AudioRules.derive(listOf("Punch Hit 01", "Versatile Punch Hit", "Retro Pack"))
+        val r = AudioRules.derive(listOf("Punch Hit 01", "Versatile Punch Hit"), "Retro Pack")
         assertEquals("sfx", r.category)
         assertTrue("impact" in r.tags, r.tags.toString())
     }
@@ -29,8 +29,8 @@ class AudioRulesTest {
 
     @Test
     fun `a UCS CatID decides the category when no keyword does`() {
-        assertEquals("sfx", AudioRules.derive(listOf("GOREBone Break Bone 01 KRST", "GORE / Break Bone", "Khron Studio - Fight Fury Vol 2")).category)
-        assertEquals("sfx", AudioRules.derive(listOf("FGHTGrab 4 x Grab, Cloth 01 344 Audio Cinematic Fight Vol 1", "FIGHT", "344 Audio")).category)
+        assertEquals("sfx", AudioRules.derive(listOf("GOREBone Break Bone 01 KRST", "GORE / Break Bone"), "Khron Studio - Fight Fury Vol 2").category)
+        assertEquals("sfx", AudioRules.derive(listOf("FGHTGrab 4 x Grab, Cloth 01 344 Audio Cinematic Fight Vol 1", "FIGHT"), "344 Audio").category)
         assertEquals("sfx", AudioRules.derive(listOf("SCIWeap Robot energy beam fire 2 GFXS RA")).category)
         assertEquals("voice", AudioRules.derive(listOf("VOXEfrt Taking Damage 01")).category)
         assertEquals("ui-sfx", AudioRules.derive(listOf("UIMisc Soft 01")).category)
@@ -50,7 +50,23 @@ class AudioRulesTest {
 
     @Test
     fun `names with no sound words get no category`() {
-        assertNull(AudioRules.derive(listOf("Sample 01", "Pack")).category)
-        assertEquals(emptyList(), AudioRules.derive(listOf("Sample 01", "Pack")).tags)
+        assertNull(AudioRules.derive(listOf("Sample 01"), "Pack").category)
+        assertEquals(emptyList(), AudioRules.derive(listOf("Sample 01"), "Pack").tags)
+    }
+
+    @Test
+    fun `a pack name does not tag the individual sounds in it`() {
+        val pack = "Gamemaster Audio - Gun Sound Pack - 24bit 96Khz"
+        assertEquals(listOf("door"), AudioRules.derive(listOf("door creak short 01", "ProSoundCollection BonusSounds"), pack).tags)
+        assertEquals(listOf("gun"), AudioRules.derive(listOf("gun pistol shot 01", "Guns"), pack).tags)
+        assertEquals(listOf("gun"), AudioRules.derive(listOf("Reload 01", "Guns"), pack).tags, "folder names still count")
+    }
+
+    @Test
+    fun `a pack name still says what a whole pack is`() {
+        val music = AudioRules.derive(listOf("Neon Nights", ""), "Time Machine Digital Dreams Music Pack")
+        assertEquals("music", music.category)
+        assertEquals(listOf("music"), music.tags)
+        assertEquals("sfx", AudioRules.derive(listOf("Growl 01", ""), "Monster Sound Fx Pack 1").category)
     }
 }

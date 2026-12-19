@@ -80,14 +80,14 @@ class TagService(private val db: Database) {
         fun refreshRuleTags(conn: Connection) {
             val now = System.currentTimeMillis()
             conn.update("DELETE FROM tag_assignment WHERE origin = 'rule'")
-            data class Audio(val id: Long, val key: String, val category: String?, val categoryOrigin: String?, val names: List<String>)
+            data class Audio(val id: Long, val key: String, val category: String?, val categoryOrigin: String?, val names: List<String>, val pack: String)
             val audio = conn.query(
                 """SELECT a.id, a.asset_key, a.category, a.category_origin, a.name, a.context, COALESCE(c.name_override, c.name)
                    FROM asset a JOIN collection c ON c.id = a.collection_id WHERE a.kind = 'audio' AND a.missing = 0""",
-            ) { rs -> Audio(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), listOf(rs.getString(5), rs.getString(6), rs.getString(7))) }
+            ) { rs -> Audio(rs.getLong(1), rs.getString(2), rs.getString(3), rs.getString(4), listOf(rs.getString(5), rs.getString(6)), rs.getString(7)) }
             val tagIds = HashMap<String, Long>()
             for (a in audio) {
-                val derived = AudioRules.derive(a.names)
+                val derived = AudioRules.derive(a.names, a.pack)
                 if (a.category == null || a.categoryOrigin == "rule") {
                     if (derived.category != a.category) {
                         conn.update(

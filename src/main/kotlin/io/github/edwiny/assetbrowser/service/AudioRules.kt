@@ -13,6 +13,9 @@ import io.github.edwiny.assetbrowser.scan.Grouper
  * When no keyword decides the category, a UCS CatID at the start of the file name does ([ucsCategory]): sound
  * libraries name files like `GOREBone_Break Bone 01_KRST.wav`, which says "sound effect" even when no word does.
  * Keywords still come first, so `ROBTVox Robot voice access allowed` stays a voice line.
+ *
+ * The pack name counts towards the category, but only gives tags that describe a whole pack ([packTags]): every
+ * track in a "Music Pack" is music, while a "Gun Sound Pack" can also hold doors and birds.
  */
 object AudioRules {
     data class Result(val category: String?, val tags: List<String>)
@@ -64,6 +67,9 @@ object AudioRules {
         "ambience" to setOf("ambience", "ambient", "ambiance", "atmos", "atmosphere"),
     )
 
+    /** Tags a pack name may give to everything in the pack. The others must come from the file or folder name. */
+    private val packTags = setOf("music", "ambience", "vox")
+
     private val SPLIT = Regex("""[^\p{L}\p{N}]+""")
 
     /**
@@ -81,18 +87,25 @@ object AudioRules {
         return UCS_CATEGORIES[m.groupValues[1]] ?: "sfx"
     }
 
-    /** Derives the category and tags from the given names: file name first, then folder path and pack name. */
-    fun derive(names: List<String>): Result {
-        val words = names.flatMap { Grouper.splitWords(it).lowercase().split(SPLIT) }.filter { it.isNotEmpty() }.toSet()
+    /** Derives the category and tags from an asset's own [names] (file name first, then folder path) and its [pack] name. */
+    fun derive(names: List<String>, pack: String? = null): Result {
+        val ownWords = wordsOf(names)
+        val words = ownWords + wordsOf(listOfNotNull(pack))
         var best: String? = null
         var bestHits = 0
         for ((category, keywords) in categories) {
             val hits = keywords.count { matches(words, it) }
             if (hits > bestHits) { best = category; bestHits = hits }
         }
-        val tagNames = tags.filterValues { keywords -> keywords.any { matches(words, it) } }.keys.sorted()
+        val tagNames = tags.filter { (tag, keywords) ->
+            val from = if (tag in packTags) words else ownWords
+            keywords.any { matches(from, it) }
+        }.keys.sorted()
         return Result(best ?: names.firstOrNull()?.let(::ucsCategory), tagNames)
     }
+
+    private fun wordsOf(names: List<String>): Set<String> =
+        names.flatMap { Grouper.splitWords(it).lowercase().split(SPLIT) }.filter { it.isNotEmpty() }.toSet()
 
     private fun matches(words: Set<String>, keyword: String): Boolean =
         if (keyword.endsWith("*")) {
